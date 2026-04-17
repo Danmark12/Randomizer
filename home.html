@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Home - Picker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="m-0 font-[Segoe_UI] bg-gradient-to-br from-blue-100 to-pink-100">
+
+  <!-- NAVBAR -->
+  <div id="navbar"></div>
+
+  <!-- MAIN -->
+  <div class="min-h-[calc(100vh-70px)] flex justify-center items-center p-[30px]">
+
+    <!-- CARD -->
+    <div class="w-full max-w-[750px] bg-white/85 backdrop-blur-md rounded-[22px] p-[30px] shadow-[0_15px_40px_rgba(0,0,0,0.15)] text-center">
+
+      <h3 class="m-0 font-bold text-3xl">Random Picker</h3>
+
+      <!-- GRID -->
+      <div id="grid" class="mt-5 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-[15px] p-[10px]"></div>
+
+      <!-- EMPTY -->
+      <div id="emptyState" class="mt-5 text-gray-500 text-sm">
+        No images yet. Upload first to start picking.
+      </div>
+
+      <!-- START PICKING BUTTON -->
+      <button onclick="startPicker()"
+        class="mt-5 px-7 py-3 rounded-xl
+               border border-white/30
+               bg-white/20 backdrop-blur-md
+               text-gray-800 text-[15px]
+               cursor-pointer
+               shadow-[0_8px_20px_rgba(66,165,245,0.2)]
+               transition duration-200
+               hover:scale-105 hover:bg-white/30 hover:shadow-[0_12px_30px_rgba(66,165,245,0.3)]">
+        Start Picking
+      </button>
+
+    </div>
+  </div>
+
+  <!-- WINNER POPUP -->
+  <div id="winnerPopup"
+    class="fixed inset-0 bg-black/60 hidden justify-center items-center z-[999]">
+
+    <!-- UPDATED WINNER CARD -->
+    <div class="bg-white/70 backdrop-blur-md
+                p-10 rounded-3xl text-center
+                w-[90%] max-w-[600px]
+                shadow-[0_20px_60px_rgba(0,0,0,0.25)]
+                border border-white/30">
+
+      <h2 class="text-2xl font-semibold m-0">🎉 Winner!</h2>
+
+      <img id="winnerImage"
+        class="w-full h-[320px] object-cover rounded-2xl my-6 shadow-lg">
+
+      <p class="text-gray-600 mb-6 text-sm">Congratulations!</p>
+
+      <button onclick="closePopup()"
+        class="px-7 py-3 rounded-xl
+               bg-blue-400 text-white text-sm
+               hover:scale-105 transition">
+        Close
+      </button>
+
+    </div>
+  </div>
+
+  <!-- IMAGE PREVIEW -->
+  <div id="imgPopup"
+    class="fixed inset-0 bg-black/70 hidden justify-center items-center">
+    <img id="previewImg" class="max-w-[80%] max-h-[80%] rounded-xl">
+  </div>
+
+  <script>
+    fetch("navbar.html")
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("navbar").innerHTML = data;
+      });
+
+    const grid = document.getElementById("grid");
+    const emptyState = document.getElementById("emptyState");
+
+    let images = [];
+    let interval;
+    let winnerIndex = null;
+
+    function loadImages() {
+      const savedImages = JSON.parse(localStorage.getItem("images")) || [];
+
+      grid.innerHTML = "";
+
+      if (savedImages.length === 0) {
+        emptyState.style.display = "block";
+        images = [];
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      savedImages.forEach(src => {
+        const img = document.createElement("img");
+        img.src = src;
+
+        img.className =
+          "w-full h-[120px] object-cover rounded-xl cursor-pointer transition duration-200 hover:scale-105";
+
+        img.onclick = () => {
+          document.getElementById("previewImg").src = src;
+          document.getElementById("imgPopup").style.display = "flex";
+        };
+
+        grid.appendChild(img);
+      });
+
+      images = document.querySelectorAll("#grid img");
+    }
+
+    loadImages();
+
+    document.getElementById("imgPopup").onclick = () => {
+      document.getElementById("imgPopup").style.display = "none";
+    };
+
+    function highlight(index) {
+      images.forEach(img => {
+        img.classList.remove("scale-110", "shadow-[0_0_25px_#42a5f5]");
+      });
+
+      if (images[index]) {
+        images[index].classList.add("scale-110", "shadow-[0_0_25px_#42a5f5]");
+      }
+    }
+
+    function startPicker() {
+      if (!images || images.length === 0) {
+        alert("No images uploaded!");
+        return;
+      }
+
+      let count = 0;
+      let speed = 120;
+      const maxRuns = 25 + Math.floor(Math.random() * 10);
+
+      winnerIndex = Math.floor(Math.random() * images.length);
+
+      interval = setInterval(() => {
+
+        const randomIndex = Math.floor(Math.random() * images.length);
+        highlight(randomIndex);
+
+        count++;
+
+        if (count > maxRuns - 8) {
+          speed += 40;
+        }
+
+        if (count >= maxRuns) {
+          clearInterval(interval);
+
+          highlight(winnerIndex);
+
+          setTimeout(() => {
+            showWinner(images[winnerIndex].src);
+          }, 400);
+        }
+
+      }, speed);
+    }
+
+    function showWinner(src) {
+      document.getElementById("winnerImage").src = src;
+      document.getElementById("winnerPopup").style.display = "flex";
+    }
+
+    function closePopup() {
+      document.getElementById("winnerPopup").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>

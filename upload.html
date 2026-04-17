@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Upload - Picker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="m-0 font-[Segoe_UI] bg-gradient-to-br from-blue-100 to-pink-100">
+
+  <!-- NAVBAR -->
+  <div id="navbar"></div>
+
+  <!-- MAIN -->
+  <div class="px-5 py-10 min-h-[calc(100vh-70px)]">
+
+    <!-- UPLOAD CARD -->
+    <div class="max-w-[520px] mx-auto text-center
+                bg-white/90 backdrop-blur-md
+                p-8 rounded-2xl
+                shadow-[0_15px_40px_rgba(0,0,0,0.15)]">
+
+      <h2 class="mb-1 text-xl font-semibold">Upload Images</h2>
+
+      <p class="mt-0 text-sm text-gray-500">
+        Select images to add into your picker
+      </p>
+
+      <input type="file" id="fileInput" multiple
+        class="my-4 p-2 w-full cursor-pointer">
+
+      <br>
+
+      <!-- SAVE BUTTON (TRANSPARENT GLASS CARD STYLE) -->
+      <button onclick="saveImages()"
+        class="px-5 py-3 rounded-xl
+               border border-white/30
+               bg-white/20 backdrop-blur-md
+               text-gray-800 font-medium
+               cursor-pointer
+               shadow-[0_6px_15px_rgba(66,165,245,0.35)]
+               transition hover:scale-105 hover:bg-white/30">
+        Save Images
+      </button>
+
+    </div>
+
+    <!-- TITLE -->
+    <h3 class="text-center mt-10 mb-5 text-gray-800">
+      Your Images
+    </h3>
+
+    <!-- IMAGE GRID -->
+    <div id="imageList"
+      class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-5 max-w-[900px] mx-auto">
+    </div>
+
+  </div>
+
+  <script>
+    // LOAD NAVBAR
+    fetch("navbar.html")
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("navbar").innerHTML = data;
+      });
+
+    function saveImages() {
+      const files = document.getElementById("fileInput").files;
+      let images = JSON.parse(localStorage.getItem("images")) || [];
+
+      if (files.length === 0) {
+        alert("Please select images first!");
+        return;
+      }
+
+      let loaded = 0;
+
+      for (let file of files) {
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+          images.push(e.target.result);
+          loaded++;
+
+          if (loaded === files.length) {
+            localStorage.setItem("images", JSON.stringify(images));
+            loadImages();
+            alert("Images saved successfully!");
+          }
+        };
+
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function loadImages() {
+      const images = JSON.parse(localStorage.getItem("images")) || [];
+      const container = document.getElementById("imageList");
+
+      container.innerHTML = "";
+
+      images.forEach((img, index) => {
+        const box = document.createElement("div");
+
+        box.className =
+          "bg-white/90 backdrop-blur-md rounded-xl p-3 text-center " +
+          "shadow-[0_6px_18px_rgba(0,0,0,0.1)] transition transform hover:-translate-y-1";
+
+        box.innerHTML = `
+          <img src="${img}" class="
+            w-full h-[130px] object-cover rounded-xl
+          ">
+
+          <button onclick="deleteImage(${index})"
+            class="mt-3 px-4 py-2 text-xs rounded-lg
+                   border border-black/10
+                   bg-white/20 backdrop-blur-md
+                   text-gray-700
+                   shadow-md
+                   transition hover:scale-105 hover:bg-white/40">
+            Delete
+          </button>
+        `;
+
+        container.appendChild(box);
+      });
+    }
+
+    function deleteImage(index) {
+      let images = JSON.parse(localStorage.getItem("images")) || [];
+      images.splice(index, 1);
+      localStorage.setItem("images", JSON.stringify(images));
+      loadImages();
+    }
+
+    loadImages();
+  </script>
+
+</body>
+</html>

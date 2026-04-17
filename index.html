@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Welcome</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- ICONS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body id="body"
+  class="m-0 font-[Segoe_UI] h-screen flex justify-center items-center bg-[#0d0d0d] transition duration-500 overflow-hidden">
+
+  <!-- MAIN -->
+  <div class="text-center relative">
+
+    <!-- LANTERN -->
+    <div id="lantern"
+      class="text-[85px] text-[#2f2f2f] transition duration-300 relative">
+      <i class="fas fa-lightbulb"></i>
+    </div>
+
+    <!-- STRING (PULL SWITCH) -->
+    <div class="mt-3 cursor-pointer flex flex-col items-center select-none"
+      onclick="toggleLight()">
+
+      <div id="line"
+        class="w-[2px] h-[70px] rounded bg-gradient-to-b from-[#888] to-[#555] transition duration-300">
+      </div>
+
+      <div id="knob"
+        class="w-[16px] h-[16px] rounded-full bg-[#bdbdbd] mt-[5px] shadow-[0_3px_8px_rgba(0,0,0,0.3)] transition active:translate-y-[6px]">
+      </div>
+
+    </div>
+
+    <!-- CONTENT -->
+    <div id="content"
+      class="opacity-0 mt-[35px] transition duration-700 translate-y-[10px]">
+
+      <h1 class="m-0 text-[32px] text-[#222]">Welcome to Picker App</h1>
+
+      <p class="text-[#666] mt-2 text-sm">
+        Pull the lantern to begin your experience
+      </p>
+
+      <button onclick="goHome()"
+        class="mt-5 px-8 py-3 rounded-xl border border-white/30
+               bg-white/15 backdrop-blur-md text-[#1f1f1f]
+               text-[15px] font-medium cursor-pointer
+               shadow-[0_10px_25px_rgba(0,0,0,0.2)]
+               transition hover:-translate-y-1 hover:scale-105 hover:bg-white/25">
+        Continue
+      </button>
+
+    </div>
+
+  </div>
+
+  <script>
+    let isOn = false;
+
+    function toggleLight() {
+      isOn = !isOn;
+
+      const body = document.getElementById("body");
+      const lantern = document.getElementById("lantern");
+      const content = document.getElementById("content");
+
+      const line = document.getElementById("line");
+      const knob = document.getElementById("knob");
+
+      if (isOn) {
+        // LIGHT ON
+        body.classList.add(
+          "bg-[radial-gradient(circle_at_center,_#fff8e1_0%,_#ffe0f0_40%,_#dbeafe_100%)]"
+        );
+
+        lantern.classList.add("text-[#ffd54f]", "drop-shadow-[0_0_30px_#ffd54f]");
+        content.classList.remove("opacity-0", "translate-y-[10px]");
+        content.classList.add("opacity-100", "translate-y-0");
+
+        line.classList.remove("from-[#888]", "to-[#555]");
+        line.classList.add("from-[#ffd54f]", "to-[#ffb300]");
+
+        knob.classList.remove("bg-[#bdbdbd]");
+        knob.classList.add("bg-[#ffd54f]", "shadow-[0_0_12px_#ffd54f]");
+
+      } else {
+        // LIGHT OFF
+        body.className =
+          "m-0 font-[Segoe_UI] h-screen flex justify-center items-center bg-[#0d0d0d] transition duration-500 overflow-hidden";
+
+        lantern.className =
+          "text-[85px] text-[#2f2f2f] transition duration-300 relative";
+
+        content.classList.add("opacity-0", "translate-y-[10px]");
+        content.classList.remove("opacity-100", "translate-y-0");
+
+        line.className =
+          "w-[2px] h-[70px] rounded bg-gradient-to-b from-[#888] to-[#555] transition duration-300";
+
+        knob.className =
+          "w-[16px] h-[16px] rounded-full bg-[#bdbdbd] mt-[5px] shadow-[0_3px_8px_rgba(0,0,0,0.3)] transition active:translate-y-[6px]";
+      }
+    }
+
+    function goHome() {
+      window.location.href = "home.html";
+    }
+  </script>
+
+</body>
+</html>
